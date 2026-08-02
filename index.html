@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1"
+  >
+
+  <title>Kenan Car Booking</title>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    :root {
+      --primary: #147db5;
+      --primary-dark: #0b5f8e;
+      --background: #f2f8fc;
+      --surface: #ffffff;
+      --text: #17374b;
+      --muted: #71828d;
+      --border: #d5e2eb;
+      --success: #15764a;
+      --success-bg: #e8f7ef;
+      --warning: #956100;
+      --warning-bg: #fff5d8;
+      --danger: #b52d2d;
+      --danger-bg: #fff0f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 45px;
+      background: var(--background);
+      color: var(--text);
+      font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 62px;
+      height: 62px;
+      margin-bottom: 10px;
+      border-radius: 20px;
+      background: var(--primary);
+      color: white;
+      font-size: 32px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 27px;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      margin-bottom: 15px;
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(30, 71, 99, 0.07);
+    }
+
+    .status-box {
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 13px;
+      background: #eaf3f9;
+      color: #315b73;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .status-box.success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-box.warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .status-box.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #c7d7e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 125, 181, 0.12);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background: #9fb4c0;
+    }
+
+    .button-secondary {
+      margin-top: 10px;
+      background: #e6eff4;
+      color: #31556a;
+    }
+
+    .small-note {
+      margin: 11px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .user-result {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #c7dce9;
+      border-radius: 13px;
+      background: #f6fbfe;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .time-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="brand">
+      <div class="brand-icon">🚗</div>
+      <h1>จองรถส่วนกลาง</h1>
+      <p class="subtitle">Kenan Employee Connect</p>
+    </div>
+
+    <!-- Admin capture page -->
+    <section id="adminCaptureSection" class="card hidden">
+      <h2>จับ LINE userId ของผู้อนุมัติ</h2>
+
+      <div id="adminLiffStatus" class="status-box">
+        กำลังตรวจสอบ LIFF...
+      </div>
+
+      <div id="adminCaptureResult" class="user-result hidden">
+        <strong>ชื่อ LINE</strong>
+        <div id="capturedAdminName">-</div>
+
+        <br>
+
+        <strong>ADMIN_USER_ID</strong>
+        <div id="capturedAdminUserId">-</div>
+
+        <button
+          type="button"
+          class="button-secondary"
+          onclick="copyAdminUserId()"
+        >
+          คัดลอก ADMIN_USER_ID
+        </button>
+      </div>
+
+      <p class="small-note">
+        นำค่าที่ได้ไปใส่ใน Apps Script → Project Settings →
+        Script Properties → ADMIN_USER_ID
+      </p>
+    </section>
+
+    <!-- Booking page -->
+    <section id="bookingSection" class="card hidden">
+
+      <div id="bookingLiffStatus" class="status-box">
+        กำลังตรวจสอบ LIFF...
+      </div>
+
+      <form
+        id="bookingForm"
+        method="get"
+        action="https://script.google.com/macros/s/AKfycbz3DzT-ShyKh5ARWq7AMdAxxVG-Ote4QSYL4UAeq3YDXKj8K7FGSsy3yDmI7xJJ00cYgQ/exec"
+      >
+        <input type="hidden" name="page" value="carBooking">
+        <input type="hidden" name="action" value="checkBooking">
+
+        <input
+          type="hidden"
+          id="idToken"
+          name="idToken"
+          value=""
+        >
+
+        <input
+          type="hidden"
+          id="requesterName"
+          name="requesterName"
+          value=""
+        >
+
+        <input
+          type="hidden"
+          id="requesterLineUserId"
+          name="requesterLineUserId"
+          value=""
+        >
+
+        <div class="form-group">
+          <label>
+            รถที่ต้องการใช้
+            <span class="required">*</span>
+          </label>
+
+          <select name="car" required>
+            <option value="">— เลือกรถ —</option>
+
+            <!--
+              ต้องตรงกับชื่อรถใน Sheet "Cars"
+              แก้รายการด้านล่างให้เหมือน Sheet
+            -->
+
+            <option value="Toyota Camry (Driver ปราโมทย์) — กรุณาใส่ทะเบียน">
+              Toyota Camry (Driver ปราโมทย์) — กรุณาใส่ทะเบียน
+            </option>
+
+            <option value="Toyota Veloz (Driver Outsource) — กรุณาใส่ทะเบียน">
+              Toyota Veloz (Driver Outsource) — กรุณาใส่ทะเบียน
+            </option>
+
+            <option value="รถส่วนกลางคันอื่น — กรุณาแก้ไข">
+              รถส่วนกลางคันอื่น — กรุณาแก้ไข
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            วันที่
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="date"
+            id="bookingDate"
+            name="date"
+            required
+          >
+        </div>
+
+        <div class="time-row">
+          <div class="form-group">
+            <label>
+              เวลาเริ่ม
+              <span class="required">*</span>
+            </label>
+
+            <input
+              type="time"
+              name="timeFrom"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>
+              เวลาสิ้นสุด
+              <span class="required">*</span>
+            </label>
+
+            <input
+              type="time"
+              name="timeTo"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            จุดหมายปลายทาง
+            <span class="required">*</span>
+          </label>
+
+          <textarea
+            name="destination"
+            maxlength="300"
+            placeholder="เช่น โรงแรม จังหวัด หรือจุดรับ–ส่ง"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>
+            วัตถุประสงค์
+            <span class="required">*</span>
+          </label>
+
+          <textarea
+            name="purpose"
+            maxlength="500"
+            placeholder="เช่น เดินทางไปจัดกิจกรรมโครงการ"
+            required
+          ></textarea>
+        </div>
+
+        <button
+          id="submitButton"
+          type="submit"
+          disabled
+        >
+          กำลังรอยืนยันตัวตน...
+        </button>
+
+        <p class="small-note">
+          ระบบจะตรวจสอบรายการที่อาจมีเวลาซ้อนกัน
+          ก่อนยืนยันส่งคำขอ
+        </p>
+      </form>
+    </section>
+
+  </div>
+
+  <script>
+    /*
+     * LIFF ID is public and may be placed in frontend code.
+     * Do not place Channel Access Token here.
+     */
+    const LIFF_ID = '2010937586-y8aE1v4I';
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      function () {
+        setMinimumBookingDate();
+        startApplication();
+      }
+    );
+
+    async function startApplication() {
+      const mode = getPageMode();
+
+      if (mode === 'captureAdmin') {
+        document
+          .getElementById('adminCaptureSection')
+          .classList.remove('hidden');
+
+        await initializeAdminCapture();
+        return;
+      }
+
+      document
+        .getElementById('bookingSection')
+        .classList.remove('hidden');
+
+      await initializeBooking();
+    }
+
+    function getPageMode() {
+      const params = getMergedQueryParameters();
+
+      if (
+        params.page === 'captureAdmin' ||
+        params.mode === 'captureAdmin'
+      ) {
+        return 'captureAdmin';
+      }
+
+      return 'booking';
+    }
+
+    /*
+     * Supports:
+     * ?page=captureAdmin
+     *
+     * and cases where LINE places the original query string
+     * inside liff.state.
+     */
+    function getMergedQueryParameters() {
+      const output = {};
+
+      const directParams =
+        new URLSearchParams(window.location.search);
+
+      directParams.forEach(function (value, key) {
+        output[key] = value;
+      });
+
+      const liffState =
+        directParams.get('liff.state');
+
+      if (liffState) {
+        let stateText = liffState;
+
+        try {
+          stateText = decodeURIComponent(stateText);
+        } catch (error) {
+          console.warn('Cannot decode liff.state', error);
+        }
+
+        const questionMarkIndex =
+          stateText.indexOf('?');
+
+        if (questionMarkIndex >= 0) {
+          stateText =
+            stateText.substring(questionMarkIndex + 1);
+        }
+
+        if (stateText.startsWith('?')) {
+          stateText = stateText.substring(1);
+        }
+
+        const stateParams =
+          new URLSearchParams(stateText);
+
+        stateParams.forEach(function (value, key) {
+          if (!output[key]) {
+            output[key] = value;
+          }
+        });
+      }
+
+      return output;
+    }
+
+    async function initializeBooking() {
+      const statusElement =
+        document.getElementById('bookingLiffStatus');
+
+      try {
+        setStatus(
+          statusElement,
+          'กำลังเรียกใช้งาน LIFF...',
+          ''
+        );
+
+        if (typeof liff === 'undefined') {
+          throw new Error(
+            'โหลด LIFF SDK ไม่สำเร็จ'
+          );
+        }
+
+        await liff.init({
+          liffId: LIFF_ID,
+          withLoginOnExternalBrowser: true
+        });
+
+        setStatus(
+          statusElement,
+          'เชื่อมต่อ LIFF สำเร็จ\nกำลังตรวจสอบการเข้าสู่ระบบ...',
+          ''
+        );
+
+        if (!liff.isLoggedIn()) {
+          setStatus(
+            statusElement,
+            'ยังไม่ได้เข้าสู่ระบบ LINE\nกำลังเปิดหน้าเข้าสู่ระบบ...',
+            'warning'
+          );
+
+          liff.login();
+          return;
+        }
+
+        setStatus(
+          statusElement,
+          'เข้าสู่ระบบแล้ว\nกำลังอ่านข้อมูลผู้ใช้...',
+          ''
+        );
+
+        const profile = await liff.getProfile();
+        const idToken = liff.getIDToken();
+
+        if (!profile || !profile.userId) {
+          throw new Error(
+            'ไม่สามารถอ่าน LINE userId ได้'
+          );
+        }
+
+        if (!idToken) {
+          throw new Error(
+            'ไม่พบ ID Token กรุณาตรวจสอบ Scope openid'
+          );
+        }
+
+        document.getElementById('idToken').value =
+          idToken;
+
+        document.getElementById('requesterName').value =
+          profile.displayName || '';
+
+        document.getElementById(
+          'requesterLineUserId'
+        ).value = profile.userId;
+
+        const submitButton =
+          document.getElementById('submitButton');
+
+        submitButton.disabled = false;
+        submitButton.textContent =
+          'ตรวจสอบและส่งคำขอจองรถ';
+
+        setStatus(
+          statusElement,
+          'ยืนยันตัวตนสำเร็จ\n' +
+          'ชื่อ: ' +
+          (profile.displayName || '-') +
+          '\nLINE userId: ' +
+          profile.userId,
+          'success'
+        );
+
+      } catch (error) {
+        console.error(error);
+
+        setStatus(
+          statusElement,
+          'LIFF Error: ' +
+          (
+            error && error.message
+              ? error.message
+              : String(error)
+          ),
+          'error'
+        );
+      }
+    }
+
+    async function initializeAdminCapture() {
+      const statusElement =
+        document.getElementById('adminLiffStatus');
+
+      try {
+        setStatus(
+          statusElement,
+          'กำลังเรียกใช้งาน LIFF...',
+          ''
+        );
+
+        if (typeof liff === 'undefined') {
+          throw new Error(
+            'โหลด LIFF SDK ไม่สำเร็จ'
+          );
+        }
+
+        await liff.init({
+          liffId: LIFF_ID,
+          withLoginOnExternalBrowser: true
+        });
+
+        setStatus(
+          statusElement,
+          'เชื่อมต่อ LIFF สำเร็จ\nกำลังตรวจสอบการเข้าสู่ระบบ...',
+          ''
+        );
+
+        if (!liff.isLoggedIn()) {
+          setStatus(
+            statusElement,
+            'ยังไม่ได้เข้าสู่ระบบ LINE\nกำลังเปิดหน้าเข้าสู่ระบบ...',
+            'warning'
+          );
+
+          liff.login();
+          return;
+        }
+
+        const profile = await liff.getProfile();
+
+        if (!profile || !profile.userId) {
+          throw new Error(
+            'ไม่สามารถอ่าน LINE userId ได้'
+          );
+        }
+
+        document.getElementById(
+          'capturedAdminName'
+        ).textContent =
+          profile.displayName || '-';
+
+        document.getElementById(
+          'capturedAdminUserId'
+        ).textContent =
+          profile.userId;
+
+        document
+          .getElementById('adminCaptureResult')
+          .classList.remove('hidden');
+
+        setStatus(
+          statusElement,
+          'จับข้อมูลผู้อนุมัติสำเร็จ\n' +
+          'ชื่อ: ' +
+          (profile.displayName || '-') +
+          '\nLINE userId: ' +
+          profile.userId,
+          'success'
+        );
+
+      } catch (error) {
+        console.error(error);
+
+        setStatus(
+          statusElement,
+          'LIFF Error: ' +
+          (
+            error && error.message
+              ? error.message
+              : String(error)
+          ),
+          'error'
+        );
+      }
+    }
+
+    function setStatus(element, message, type) {
+      element.className =
+        'status-box' +
+        (type ? ' ' + type : '');
+
+      element.textContent = message;
+    }
+
+    async function copyAdminUserId() {
+      const value =
+        document
+          .getElementById('capturedAdminUserId')
+          .textContent
+          .trim();
+
+      if (!value || value === '-') {
+        alert(
+          'ยังไม่มี ADMIN_USER_ID ให้คัดลอก'
+        );
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(value);
+
+        alert(
+          'คัดลอก ADMIN_USER_ID แล้ว'
+        );
+      } catch (error) {
+        alert(
+          'คัดลอกอัตโนมัติไม่สำเร็จ ' +
+          'กรุณากดค้างที่ userId แล้วเลือกคัดลอก'
+        );
+      }
+    }
+
+    function setMinimumBookingDate() {
+      const dateInput =
+        document.getElementById('bookingDate');
+
+      if (!dateInput) {
+        return;
+      }
+
+      const today = new Date();
+
+      const year = today.getFullYear();
+
+      const month = String(
+        today.getMonth() + 1
+      ).padStart(2, '0');
+
+      const day = String(
+        today.getDate()
+      ).padStart(2, '0');
+
+      dateInput.min =
+        year + '-' + month + '-' + day;
+    }
+  </script>
+</body>
+</html>
